@@ -72,7 +72,7 @@ const socialIcons = [
 
   <div class="footer-bottom">
     <div class="footer-container bottom-row">
-      <p>&copy; 2024 Atlas Quad Palmeraie. All rights reserved.</p>
+      <p>&copy; 2024 Atlas Quad Palmeraie. All rights reserved. <span class="creator-credit">Site créé par <a href="https://yassine-benazzou.vercel.app/" target="_blank" rel="noopener noreferrer">Yassine Benazzou</a></span></p>
       <div class="contact-links">
         <a href={contact.phoneHref}><Phone size={16} fill="currentColor" strokeWidth={0} /><span>{contact.phone}</span></a>
         <a href={contact.emailHref}><Mail size={17} strokeWidth={2} /><span>{contact.email}</span></a>
@@ -271,6 +271,11 @@ const socialIcons = [
     color: #dce5f0;
     font-size: 12px;
   }
+
+  .creator-credit { margin-left: .5rem; }
+  .creator-credit a { color: #ff6b20; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; transition: color 180ms ease; }
+  .creator-credit a:hover,
+  .creator-credit a:focus-visible { color: #ffb087; }
 
   .contact-links {
     display: flex;

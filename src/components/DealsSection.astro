@@ -1,24 +1,24 @@
 ---
-import DealTourCard from './DealTourCard.astro';
-import { featuredDeals } from '../data/tours';
+import ToursListingCard from './ToursListingCard.astro';
+import { tourListings } from '../data/tours';
 ---
 
 <section id="services" class="deals-section" aria-labelledby="deals-title">
   <div class="deals-container">
     <header class="deals-header">
       <div class="deals-heading">
-        <p class="deals-eyebrow" data-reveal="left"><span data-reveal="left" data-reveal-line></span>Our top tours</p>
-        <h2 id="deals-title" data-reveal="up" style="--delay: 70ms">Deals & Discounts</h2>
+        <p class="deals-eyebrow" data-reveal="left"><span data-reveal="left" data-reveal-line></span>Explore Marrakech</p>
+        <h2 id="deals-title" data-reveal="up" style="--delay: 70ms">All Tours &amp; Activities</h2>
       </div>
       <div class="deals-note" data-reveal="up" style="--delay: 120ms">
-        <strong>Don't miss</strong>
-        <p>Amazing activities at the best prices</p>
+        <strong>Find your adventure</strong>
+        <p>Explore every experience with Atlas Quad</p>
       </div>
     </header>
     <div class="deals-grid">
-      {featuredDeals.map((deal, index) => (
+      {tourListings.map((tour, index) => (
         <div class="deal-item" data-reveal="scale" style={`--delay: ${index * 80}ms`}>
-          <DealTourCard deal={deal} />
+          <ToursListingCard tour={tour} />
         </div>
       ))}
     </div>
