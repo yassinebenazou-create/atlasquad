@@ -5,17 +5,20 @@ import type { Tour } from '../data/tours';
 type Props = { tour: Tour };
 const { tour } = Astro.props;
 const rating = tour.rating ?? 5;
+const isActivityHero = tour.heroImage.includes('/images/activities/');
 const mobileHeroImage = tour.heroImage.replace('.webp', '-768.webp');
+const desktopHeroWidth = isActivityHero ? 1600 : 1920;
+const desktopHeroHeight = isActivityHero ? 1200 : 1080;
 ---
 
 <section class="tour-hero" aria-labelledby="tour-title">
   <img
     src={tour.heroImage}
-    srcset={`${mobileHeroImage} 768w, ${tour.heroImage} 1920w`}
+    srcset={`${mobileHeroImage} 768w, ${tour.heroImage} ${desktopHeroWidth}w`}
     sizes="100vw"
     alt={tour.imageAlt}
-    width="1920"
-    height="1080"
+    width={desktopHeroWidth}
+    height={desktopHeroHeight}
     fetchpriority="high"
     decoding="async"
     data-hero-image

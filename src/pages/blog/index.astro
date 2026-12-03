@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { blogPosts } from '../../data/blog';
+import { site } from '../../data/tours';
+
+const featured = blogPosts[0];
+const remaining = blogPosts.slice(1);
+const categories = ['All', 'Quad Biking', 'Camel Rides', 'Desert & Palmeraie', 'Marrakech Travel Tips'];
+const structuredData = [{
+  '@type': 'Blog',
+  '@id': `${site.origin}/blog/#blog`,
+  name: 'Marrakech Adventures & Activity Guides',
+  url: new URL('/blog/', site.origin).toString(),
+  inLanguage: 'en',
+  blogPost: blogPosts.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: new URL(`/blog/${post.slug}/`, site.origin).toString() })),
+}];
+---
+
+<BaseLayout title="Marrakech Activity Guides & Adventures | Atlas Quad" description="Plan your Marrakech Palmeraie adventure with practical guides to quad biking, camel rides and local activities." pathname="/blog/" image="/images/blog/morocco-desert-caravan.webp" imageAlt="Camel caravan crossing Sahara dunes at golden hour in Morocco" structuredData={structuredData}>
+  <section class="blog-hero">
+    <img class="blog-hero-image" src="/images/blog/morocco-desert-caravan.webp" alt="Camel caravan crossing Sahara dunes at golden hour in Morocco" width="1800" height="1200" fetchpriority="high" decoding="async" />
+    <div class="blog-hero-shade" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <p class="eyebrow">Atlas Quad activity journal</p>
+      <h1 class="display">Marrakech Adventures <strong>&amp; Activity Guides</strong></h1>
+      <p class="hero-intro">Local inspiration and practical tips for exploring the Palmeraie by quad, camel and beyond.</p>
+      <a class="button" href="#guides">Explore the guides <span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+
+  <section id="guides" class="section blog-listing" aria-labelledby="guides-title">
+    <div class="container">
+      <div class="section-heading"><div><p class="eyebrow">Plan your outing</p><h2 id="guides-title">Find your next guide</h2></div><p>Helpful notes for choosing an activity and making the most of your time near Marrakech.</p></div>
+      <div class="filter-bar" role="group" aria-label="Filter activity guides">
+        {categories.map((category, index) => <button type="button" class:list={['filter-pill', { active: index === 0 }]} data-filter={category} aria-pressed={index === 0 ? 'true' : 'false'}>{category}</button>)}
+      </div>
+      <div class="posts-list">
+        <BlogCard post={featured} featured />
+        <div class="blog-grid">
+          {remaining.map((post) => <BlogCard post={post} />)}
+        </div>
+        <p class="empty-state" hidden data-empty-state>No guides in this category yet. Try another topic.</p>
+      </div>
+      <div class="blog-end-cta">
+        <div><p class="eyebrow">Make it a Marrakech day</p><h2>Ready to explore the Palmeraie?</h2><p>Compare Atlas Quad’s guided quad and camel experiences, then ask the team about your date.</p></div>
+        <a class="button" href="/tours/1-hour-quad-bike-marrakech-palmeraie/">Explore activities <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-blog-card]'));
+  const emptyState = document.querySelector<HTMLElement>('[data-empty-state]');
+  filters.forEach((filter) => filter.addEventListener('click', () => {
+    const category = filter.dataset.filter ?? 'All';
+    filters.forEach((item) => {
+      const active = item === filter;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+    let visible = 0;
+    cards.forEach((card) => {
+      const show = category === 'All' || card.dataset.category === category;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (emptyState) emptyState.hidden = visible > 0;
+  }));
+</script>
+
+<style>
+  .blog-hero { position: relative; isolation: isolate; display: grid; min-height: clamp(420px, 48vw, 640px); align-items: center; overflow: hidden; padding: clamp(4rem, 9vw, 7.2rem) 0; background: var(--ink); color: #fff; }
+  .blog-hero-image, .blog-hero-shade { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+  .blog-hero-image { z-index: -2; object-fit: cover; object-position: center 52%; }
+  .blog-hero-shade { background: linear-gradient(90deg, rgba(5,20,42,.83) 0%, rgba(5,20,42,.55) 52%, rgba(5,20,42,.13) 100%), linear-gradient(0deg, rgba(5,20,42,.24), transparent 50%); }
+  .hero-inner { position: relative; max-width: 1200px; }
+  .blog-hero h1 { max-width: 880px; margin: 1rem 0 1.2rem; color: #fff; }
+  .blog-hero .eyebrow { color: #ffd7c3; }
+  .hero-intro { max-width: 620px; margin: 0 0 1.7rem; color: rgba(255,255,255,.88); font-size: clamp(1rem, 2vw, 1.18rem); line-height: 1.7; }
+  .blog-listing { background: #fff; }
+  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 1.5rem; }
+  .section-heading h2 { margin: .6rem 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+  .section-heading > p { max-width: 440px; margin: 0; color: var(--ink-soft); line-height: 1.6; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1.6rem; }
+  .filter-pill { min-height: 2.8rem; padding: .65rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-size: .86rem; font-weight: 800; cursor: pointer; transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms var(--motion-ease); }
+  .filter-pill:hover, .filter-pill:focus-visible { transform: translateY(-1px); border-color: var(--orange); }
+  .filter-pill.active { border-color: var(--orange); background: var(--orange); color: #fff; }
+  .posts-list { display: grid; gap: 1.5rem; }
+  .blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  .blog-end-cta { display: flex; justify-content: space-between; align-items: center; gap: 2rem; margin-top: 3rem; padding: clamp(1.4rem, 4vw, 2.5rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--cream); }
+  .blog-end-cta h2 { margin: .45rem 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  .blog-end-cta p:last-child { max-width: 620px; margin: 0; color: var(--ink-soft); line-height: 1.6; }
+  .empty-state { margin: 0; padding: 2rem; border: 1px dashed var(--line); border-radius: var(--radius-lg); color: var(--ink-soft); text-align: center; }
+  @media (max-width: 900px) { .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .blog-hero { min-height: 460px; padding: 4rem 0; } .blog-hero-shade { background: linear-gradient(90deg, rgba(5,20,42,.78), rgba(5,20,42,.3)), linear-gradient(0deg, rgba(5,20,42,.38), transparent); } .section-heading { display: grid; gap: .75rem; } .blog-grid { grid-template-columns: 1fr; } .filter-bar { flex-wrap: nowrap; overflow-x: auto; padding: .2rem .1rem .5rem; scrollbar-width: thin; } .filter-pill { flex: 0 0 auto; } .blog-end-cta { align-items: flex-start; flex-direction: column; gap: 1rem; } }
+</style>

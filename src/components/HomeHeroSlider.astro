@@ -2,6 +2,7 @@
 type HeroSlide = {
   src: string;
   mobileSrc?: string;
+  srcWidth?: number;
   label: string;
   position?: string;
   mobilePosition?: string;
@@ -33,7 +34,7 @@ const firstSlide = slides[0];
   <img
     class="hero-slide is-active is-front"
     src={firstSlide.src}
-    srcset={firstSlide.mobileSrc ? `${firstSlide.mobileSrc} 768w, ${firstSlide.src} 1920w` : undefined}
+    srcset={firstSlide.mobileSrc ? `${firstSlide.mobileSrc} 768w, ${firstSlide.src} ${firstSlide.srcWidth ?? 1920}w` : undefined}
     sizes="100vw"
     alt=""
     width="3000"
@@ -73,6 +74,7 @@ const firstSlide = slides[0];
   type SliderImage = {
     src: string;
     mobileSrc?: string;
+    srcWidth?: number;
     label: string;
     position?: string;
     mobilePosition?: string;
@@ -115,7 +117,7 @@ const firstSlide = slides[0];
         slot.onerror = () => {
           if (slotVersions[slotIndex] === version) resolve(false);
         };
-        slot.srcset = slide.mobileSrc ? `${slide.mobileSrc} 768w, ${slide.src} 1920w` : '';
+        slot.srcset = slide.mobileSrc ? `${slide.mobileSrc} 768w, ${slide.src} ${slide.srcWidth ?? 1920}w` : '';
         slot.sizes = '100vw';
         slot.src = slide.src;
         slot.dataset.slideIndex = String(index);

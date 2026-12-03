@@ -8,11 +8,12 @@ import { contact, site } from '../data/tours';
 
 const heroSlides = [
   {
-    src: '/images/hero/hero-quad-sunset-1920.webp',
-    mobileSrc: '/images/hero/hero-quad-sunset-768.webp',
-    label: 'Quad riders crossing sunlit desert dunes',
-    position: 'center 58%',
-    mobilePosition: '50% center',
+    src: '/images/activities/quad-sunset-group.webp',
+    mobileSrc: '/images/activities/quad-sunset-group-768.webp',
+    srcWidth: 1600,
+    label: 'Quad riders celebrating together at sunset in Marrakech',
+    position: 'center 54%',
+    mobilePosition: 'center 48%',
   },
   {
     src: '/images/hero/hero-quad-palmeraie-1920.webp',
@@ -66,8 +67,10 @@ const structuredData = [
   description="Explore quad biking in Marrakech Palmeraie, Can-Am buggy, motocross and camel ride adventures. Compare prices and request availability on WhatsApp."
   imageAlt="Quad riders crossing desert trails near Marrakech"
   structuredData={structuredData}
+  image="/images/activities/quad-sunset-group.webp"
+  imageAlt="Quad riders celebrating at sunset in Marrakech Palmeraie"
 >
-  <section class="home-hero" aria-label="Quad bike overlooking the Marrakech Palmeraie at sunset">
+  <section class="home-hero" aria-label="Quad riders celebrating at sunset in Marrakech Palmeraie">
     <HomeHeroSlider slides={heroSlides} />
     <div class="container hero-copy">
       <p class="hero-eyebrow" data-reveal="left" style="--delay: 80ms">ADVENTURE AWAITS</p>
@@ -85,7 +88,7 @@ const structuredData = [
 
   <section id="about" class="section about">
     <div class="container about-grid">
-      <div class="about-media" data-reveal="scale"><img src={site.aboutImage} alt="Marrakech city and the Koutoubia Mosque at sunset" width="1200" height="900" loading="lazy" decoding="async" /></div>
+      <div class="about-media" data-reveal="scale"><img src="/images/activities/quad-family-group.webp" alt="Quad tour guests posing together with their bikes in Marrakech Palmeraie" width="1200" height="1600" loading="lazy" decoding="async" /></div>
       <div class="about-copy">
         <p class="eyebrow" data-reveal="left">Atlas Quad Palmeraie</p>
         <h2 class="display" data-reveal="up" style="--delay: 80ms">See another side of <strong>Marrakech</strong></h2>

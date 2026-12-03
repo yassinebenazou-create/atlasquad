@@ -5,6 +5,7 @@ import { Phone } from '@lucide/astro';
 const nav = [
   { href: '/', label: 'Home' },
   { href: '/tours/', label: 'Tours' },
+  { href: '/blog/', label: 'Blog' },
   { href: '/#services', label: 'Services' },
   { href: '/contact/', label: 'Contact' },
   { href: '/#about', label: 'About Us' },
@@ -18,7 +19,7 @@ const current = Astro.url.pathname;
       <span class="logo-frame"><img src={site.logo} alt="Atlas Quad Palmeraie logo" width="320" height="256" decoding="async" /></span>
     </a>
     <nav class="desktop-nav" aria-label="Primary navigation">
-      {nav.map((item) => <a class:list={{ active: current === item.href || (item.href === '/tours/' && current.startsWith('/tours')) }} href={item.href}>{item.label}</a>)}
+      {nav.map((item) => <a class:list={{ active: current === item.href || (item.href === '/tours/' && current.startsWith('/tours')) || (item.href === '/blog/' && current.startsWith('/blog')) }} href={item.href}>{item.label}</a>)}
     </nav>
     <div class="header-actions">
       <a class="phone-badge" href={contact.phoneHref} aria-label={`Call ${contact.phone}`}><span class="icon-pill" aria-hidden="true"><Phone size={21} strokeWidth={2.7} /></span><strong>{contact.phone}</strong></a>

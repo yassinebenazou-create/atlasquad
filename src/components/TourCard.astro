@@ -3,13 +3,16 @@ import type { Tour } from '../data/tours';
 
 type Props = { tour: Tour; featured?: boolean };
 const { tour, featured = false } = Astro.props;
+const cardImageSet = tour.cardImage.includes('-card.webp')
+  ? `${tour.cardImage.replace('-card.webp', '-card-480.webp')} 480w, ${tour.cardImage} 960w`
+  : undefined;
 ---
 
 <article class:list={['tour-card', { featured }]}>
   <a class="media card-image" href={`/tours/${tour.slug}/`} data-label="Tour photo">
     <img
       src={tour.cardImage}
-      srcset={`${tour.cardImage.replace('-card.webp', '-card-480.webp')} 480w, ${tour.cardImage} 960w`}
+      srcset={cardImageSet}
       sizes="(max-width: 430px) calc(100vw - 32px), (max-width: 760px) 42vw, 33vw"
       alt={tour.imageAlt}
       width="960"

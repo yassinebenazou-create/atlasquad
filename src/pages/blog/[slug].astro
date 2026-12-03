@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogBookingCta from '../../components/BlogBookingCta.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { blogPosts, getBlogPostBySlug, type BlogPost } from '../../data/blog';
+import { site } from '../../data/tours';
+
+export function getStaticPaths() {
+  return blogPosts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props;
+const related = post.relatedSlugs.map((slug) => getBlogPostBySlug(slug)).filter((item): item is BlogPost => item !== undefined).slice(0, 3);
+const pageUrl = new URL(`/blog/${post.slug}/`, site.origin).toString();
+const publishedLabel = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${post.publishedAt}T12:00:00Z`));
+const structuredData = [
+  { '@type': 'BlogPosting', '@id': `${pageUrl}#article`, headline: post.title, description: post.excerpt, image: new URL(post.cover, site.origin).toString(), mainEntityOfPage: pageUrl, url: pageUrl, inLanguage: 'en', articleSection: post.category, datePublished: post.publishedAt, dateModified: post.publishedAt, timeRequired: `PT${Number.parseInt(post.readTime, 10)}M`, publisher: { '@id': `${site.origin}/#business` } },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: site.origin },
+    { '@type': 'ListItem', position: 2, name: 'Activity guides', item: new URL('/blog/', site.origin).toString() },
+    { '@type': 'ListItem', position: 3, name: post.title, item: pageUrl },
+  ] },
+];
+---
+
+<BaseLayout title={`${post.title} | Atlas Quad`} description={post.excerpt} pathname={`/blog/${post.slug}/`} image={post.cover} imageAlt={post.coverAlt} structuredData={structuredData}>
+  <section class="article-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Activity guides</a><span>/</span><span aria-current="page">{post.category}</span></nav>
+      <div class="article-heading"><span class="category-badge">{post.category}</span><h1>{post.title}</h1><p class="article-deck">{post.excerpt}</p><p class="read-time"><time datetime={post.publishedAt}>{publishedLabel}</time> <span aria-hidden="true">·</span> {post.readTime} <span aria-hidden="true">·</span> Atlas Quad Palmeraie</p></div>
+      <img class="cover-image" src={post.cover} alt={post.coverAlt} width="1600" height="1000" fetchpriority="high" decoding="async" />
+    </div>
+  </section>
+  <div class="container article-layout">
+    <aside class="article-aside" aria-label="On this page">
+      <div class="toc-card"><p class="toc-title">In this guide</p><nav>{post.sections.map((section, index) => <a href={`#section-${index + 1}`}>{section.heading}</a>)}</nav></div>
+      <div class="takeaways"><p class="toc-title">Key takeaways</p><ul>{post.takeaways.map((takeaway) => <li>{takeaway}</li>)}</ul></div>
+    </aside>
+    <article class="article-body">
+      <p class="article-lead">{post.lead ?? 'Planning an activity outside Marrakech can be simple with a little preparation. Use this guide as a starting point, then confirm the current arrangements with the Atlas Quad team before your visit.'}</p>
+      {post.sections.map((section, index) => <section id={`section-${index + 1}`} class="article-section"><h2>{section.heading}</h2>{section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}<div class="article-photo-grid"><figure><img src={section.image} alt={section.imageAlt} width="1200" height="800" loading="lazy" decoding="async" /><figcaption>{section.imageAlt}</figcaption></figure>{section.additionalImages?.map((photo) => <figure><img src={photo.src} alt={photo.alt} width="1200" height="800" loading="lazy" decoding="async" /><figcaption>{photo.alt}</figcaption></figure>)}</div></section>)}
+      <BlogBookingCta kind={post.booking} />
+      <p class="article-note">Tour schedules, prices and inclusions can change. Contact Atlas Quad Palmeraie to confirm the current details for your chosen date.</p>
+    </article>
+  </div>
+  <section class="related-section section" aria-labelledby="related-title"><div class="container"><div class="related-heading"><div><p class="eyebrow">Keep planning</p><h2 id="related-title">Related guides</h2></div><a class="read-link" href="/blog/">All activity guides <span aria-hidden="true">→</span></a></div><div class="related-grid">{related.map((item) => <BlogCard post={item} />)}</div></div></section>
+</BaseLayout>
+
+<style>
+  .article-hero { padding: 2rem 0 0; background: linear-gradient(180deg, var(--cream), #fff); }
+  .breadcrumbs { display: flex; flex-wrap: wrap; gap: .55rem; color: var(--ink-soft); font-size: .8rem; font-weight: 700; }
+  .breadcrumbs a:hover { color: var(--orange-dark); }
+  .article-heading { max-width: 850px; margin: 2.5rem auto 1.7rem; text-align: center; }
+  .category-badge { display: inline-flex; padding: .42rem .72rem; border-radius: 999px; background: #fff; color: var(--orange-dark); font-size: .75rem; font-weight: 900; box-shadow: 0 4px 15px rgba(7,27,63,.08); }
+  h1 { margin: 1rem 0 .85rem; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2.25rem, 5.2vw, 4.1rem); line-height: 1.02; letter-spacing: -.02em; }
+  .article-deck { max-width: 700px; margin: 0 auto; color: var(--ink-soft); font-size: clamp(1rem, 2vw, 1.18rem); line-height: 1.65; }
+  .read-time { margin: 1rem 0 0; color: var(--ink-soft); font-size: .8rem; font-weight: 800; }
+  .cover-image { width: min(100%, 1040px); aspect-ratio: 16 / 8.5; margin: 0 auto; border-radius: var(--radius-lg) var(--radius-lg) 0 0; object-fit: cover; }
+  .article-layout { display: grid; grid-template-columns: minmax(205px, 260px) minmax(0, 760px); justify-content: center; gap: clamp(2rem, 5vw, 4.5rem); padding-top: 3rem; padding-bottom: 3rem; }
+  .article-aside { align-self: start; position: sticky; top: 110px; display: grid; gap: 1rem; }
+  .toc-card, .takeaways { padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: 0 8px 25px rgba(7,27,63,.05); }
+  .toc-title { margin: 0 0 .75rem; color: var(--ink); font-size: .83rem; font-weight: 900; }
+  .toc-card nav { display: grid; gap: .55rem; }
+  .toc-card nav a { color: var(--ink-soft); font-size: .82rem; line-height: 1.4; }
+  .toc-card nav a:hover { color: var(--orange-dark); }
+  .takeaways { background: var(--cream); }
+  .takeaways ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.1rem; color: var(--ink-soft); font-size: .8rem; line-height: 1.5; }
+  .article-body { min-width: 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.8; }
+  .article-body p { margin: 0 0 1rem; }
+  .article-body .article-lead { margin-bottom: 2.2rem; color: var(--ink); font-size: 1.12rem; line-height: 1.75; }
+  .article-section { scroll-margin-top: 110px; margin: 0 0 2.2rem; }
+  .article-section h2 { margin: 0 0 .85rem; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.15; }
+  .article-photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .8rem; margin-top: 1.25rem; }
+  .article-section figure { min-width: 0; margin: 0; }
+  .article-section figure img { width: 100%; aspect-ratio: 3 / 2; border-radius: var(--radius); object-fit: cover; }
+  figcaption { margin-top: .45rem; color: var(--ink-soft); font-size: .75rem; line-height: 1.5; }
+  .article-note { padding: 1rem; border-left: 3px solid var(--orange); background: #fff8f2; font-size: .85rem; }
+  .related-section { background: #fff; border-top: 1px solid var(--line); }
+  .related-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.4rem; }
+  .related-heading h2 { margin: .5rem 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.8rem, 4vw, 2.4rem); }
+  .read-link { color: var(--orange-dark); font-weight: 900; white-space: nowrap; }
+  .related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  @media (max-width: 900px) { .article-layout { grid-template-columns: 1fr; } .article-aside { position: static; grid-template-columns: 1fr 1fr; } .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .article-hero { padding-top: 1.25rem; } .article-heading { margin: 1.8rem auto 1.2rem; } .cover-image { aspect-ratio: 4 / 3; border-radius: var(--radius); } .article-layout { padding-top: 1.5rem; } .article-aside { grid-template-columns: 1fr; } .related-heading { align-items: flex-start; flex-direction: column; } .related-grid { grid-template-columns: 1fr; } }
+</style>
